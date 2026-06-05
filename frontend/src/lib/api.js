@@ -1,16 +1,41 @@
+import { browser } from '$app/environment';
+
 const API_BASE = '/api/v1';
+
+const defaultUser = {
+	id: '',
+	username: 'Guest',
+	role: 'editor'
+};
+
+function getStoredUser() {
+	if (!browser) return defaultUser;
+	return {
+		id: localStorage.getItem('userId') || '',
+		username: localStorage.getItem('username') || 'Guest',
+		role: localStorage.getItem('userRole') || 'editor'
+	};
+}
+
+function getAuthHeaders() {
+	const user = getStoredUser();
+	return {
+		'X-User-ID': user.id,
+		'X-Username': user.username,
+		'X-User-Role': user.role
+	};
+}
 
 async function request(url, options = {}) {
 	const headers = {
 		'Content-Type': 'application/json',
-		'X-User-ID': localStorage.getItem('userId') || '',
-		'X-Username': localStorage.getItem('username') || '',
-		'X-User-Role': localStorage.getItem('userRole') || 'editor'
+		...getAuthHeaders(),
+		...options.headers
 	};
 
 	const response = await fetch(`${API_BASE}${url}`, {
 		...options,
-		headers: { ...headers, ...options.headers }
+		headers
 	});
 
 	if (!response.ok) {
@@ -84,11 +109,7 @@ export const upload = {
 
 		const response = await fetch(`${API_BASE}/upload/image`, {
 			method: 'POST',
-			headers: {
-				'X-User-ID': localStorage.getItem('userId') || '',
-				'X-Username': localStorage.getItem('username') || '',
-				'X-User-Role': localStorage.getItem('userRole') || 'editor'
-			},
+			headers: getAuthHeaders(),
 			body: formData
 		});
 
@@ -102,16 +123,31 @@ export const upload = {
 
 export const auth = {
 	setUser: (user) => {
+		if (!browser) return;
 		localStorage.setItem('userId', user.id);
 		localStorage.setItem('username', user.username);
 		localStorage.setItem('userRole', user.role);
 	},
-	getUser: () => ({
-		id: localStorage.getItem('userId') || 'user-' + Math.random().toString(36).substr(2, 9),
-		username: localStorage.getItem('username') || 'Guest',
-		role: localStorage.getItem('userRole') || 'editor'
-	}),
+	getUser: () => {
+		if (!browser) return defaultUser;
+		const id = localStorage.getItem('userId');
+		if (!id) {
+			const newId = 'user-' + Math.random().toString(36).substr(2, 9);
+			localStorage.setItem('userId', newId);
+			return {
+				id: newId,
+				username: localStorage.getItem('username') || 'Guest',
+				role: localStorage.getItem('userRole') || 'editor'
+			};
+		}
+		return {
+			id,
+			username: localStorage.getItem('username') || 'Guest',
+			role: localStorage.getItem('userRole') || 'editor'
+		};
+	},
 	logout: () => {
+		if (!browser) return;
 		localStorage.removeItem('userId');
 		localStorage.removeItem('username');
 		localStorage.removeItem('userRole');

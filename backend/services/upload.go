@@ -34,9 +34,9 @@ func UploadImage(c *gin.Context) {
 
 	ext := filepath.Ext(header.Filename)
 	filename := fmt.Sprintf("%s%s", uuid.New().String(), ext)
-	filepath := filepath.Join(uploadsDir, filename)
+	filePath := filepath.Join(uploadsDir, filename)
 
-	tmpFile, err := os.Create(filepath)
+	tmpFile, err := os.Create(filePath)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create file"})
 		return
@@ -51,7 +51,7 @@ func UploadImage(c *gin.Context) {
 
 	fileInfo, _ := tmpFile.Stat()
 	if fileInfo.Size() > maxImageSize {
-		err = compressImage(filepath)
+		err = compressImage(filePath)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to compress image"})
 			return
@@ -60,12 +60,12 @@ func UploadImage(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"url":  "/uploads/" + filename,
-		"path": filepath,
+		"path": filePath,
 	})
 }
 
-func compressImage(filepath string) error {
-	file, err := os.Open(filepath)
+func compressImage(imgPath string) error {
+	file, err := os.Open(imgPath)
 	if err != nil {
 		return err
 	}
@@ -78,7 +78,8 @@ func compressImage(filepath string) error {
 
 	quality := 80
 	for quality > 20 {
-		tmpFile, err := os.Create(filepath + ".tmp")
+		tmpPath := imgPath + ".tmp"
+		tmpFile, err := os.Create(tmpPath)
 		if err != nil {
 			return err
 		}
@@ -99,16 +100,16 @@ func compressImage(filepath string) error {
 		tmpFile.Close()
 
 		if err != nil {
-			os.Remove(filepath + ".tmp")
+			os.Remove(tmpPath)
 			return err
 		}
 
-		info, _ := os.Stat(filepath + ".tmp")
+		info, _ := os.Stat(tmpPath)
 		if info.Size() <= maxImageSize {
-			os.Rename(filepath+".tmp", filepath)
+			os.Rename(tmpPath, imgPath)
 			return nil
 		}
-		os.Remove(filepath + ".tmp")
+		os.Remove(tmpPath)
 		quality -= 20
 	}
 
@@ -118,7 +119,7 @@ func compressImage(filepath string) error {
 	newImg := image.NewRGBA(image.Rect(0, 0, newWidth, newHeight))
 	draw.NearestNeighbor.Scale(newImg, newImg.Bounds(), img, bounds, draw.Over, nil)
 
-	outFile, err := os.Create(filepath)
+	outFile, err := os.Create(imgPath)
 	if err != nil {
 		return err
 	}

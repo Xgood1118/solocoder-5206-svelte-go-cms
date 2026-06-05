@@ -107,6 +107,7 @@ declare module '$env/static/private' {
 	export const npm_package_name: string;
 	export const npm_package_version: string;
 	export const NUMBER_OF_PROCESSORS: string;
+	export const OLDPWD: string;
 	export const OneDrive: string;
 	export const OneDriveConsumer: string;
 	export const OnlineServices: string;
@@ -122,6 +123,7 @@ declare module '$env/static/private' {
 	export const PKG_CONFIG_SYSTEM_LIBRARY_PATH: string;
 	export const platformcode: string;
 	export const PLINK_PROTOCOL: string;
+	export const PORT: string;
 	export const PROCESSOR_ARCHITECTURE: string;
 	export const PROCESSOR_IDENTIFIER: string;
 	export const PROCESSOR_LEVEL: string;
@@ -310,6 +312,7 @@ declare module '$env/dynamic/private' {
 		npm_package_name: string;
 		npm_package_version: string;
 		NUMBER_OF_PROCESSORS: string;
+		OLDPWD: string;
 		OneDrive: string;
 		OneDriveConsumer: string;
 		OnlineServices: string;
@@ -325,6 +328,7 @@ declare module '$env/dynamic/private' {
 		PKG_CONFIG_SYSTEM_LIBRARY_PATH: string;
 		platformcode: string;
 		PLINK_PROTOCOL: string;
+		PORT: string;
 		PROCESSOR_ARCHITECTURE: string;
 		PROCESSOR_IDENTIFIER: string;
 		PROCESSOR_LEVEL: string;

@@ -7,8 +7,6 @@
 	import { page } from '$app/stores';
 	import { marked } from 'marked';
 
-	export let data;
-
 	let content = null;
 	let versionList = [];
 	let commentList = [];
@@ -78,7 +76,7 @@
 		<div class="content-header">
 			<h1>{content.title}</h1>
 			<div class="meta">
-				<span class="status-badge" class:status-{content.status}>{content.status}</span>
+				<span class="status-badge status-{content.status}">{content.status}</span>
 				<span>作者: {content.authorName}</span>
 				<span>创建于: {new Date(content.createdAt).toLocaleDateString()}</span>
 				<span>浏览: {content.viewCount}</span>

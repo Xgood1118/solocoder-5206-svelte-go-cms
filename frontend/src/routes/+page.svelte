@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { browser } from '$app/environment';
 	import { contents, categories } from '$lib/api';
 	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
@@ -11,8 +12,10 @@
 	let selectedType = '';
 	let selectedIds = new Set();
 	let loading = true;
+	let mounted = false;
 
 	async function loadData() {
+		if (!mounted) return;
 		loading = true;
 		const params = {};
 		if (selectedCategory) params.categoryId = selectedCategory;
@@ -49,6 +52,7 @@
 	}
 
 	function exportMarkdown(content) {
+		if (!browser) return;
 		const markdown = `# ${content.title}\n\n*作者: ${content.authorName}*\n*发布时间: ${new Date(content.createdAt).toLocaleDateString()}*\n\n---\n\n查看全文: /content/${content.id}`;
 		const blob = new Blob([markdown], { type: 'text/markdown' });
 		const url = URL.createObjectURL(blob);
@@ -59,29 +63,34 @@
 		URL.revokeObjectURL(url);
 	}
 
-	onMount(loadData);
+	function onFilterChange() {
+		if (mounted) loadData();
+	}
 
-	$: loadData();
+	onMount(() => {
+		mounted = true;
+		loadData();
+	});
 </script>
 
 <div class="page" in:fade>
 	<div class="page-header">
 		<h1>文章列表</h1>
 		<div class="filters">
-			<select bind:value={selectedCategory}>
+			<select bind:value={selectedCategory} on:change={onFilterChange}>
 				<option value="">全部分类</option>
 				{#each categoryList as cat}
 					<option value={cat.id}>{cat.name}</option>
 				{/each}
 			</select>
-			<select bind:value={selectedStatus}>
+			<select bind:value={selectedStatus} on:change={onFilterChange}>
 				<option value="">全部状态</option>
 				<option value="draft">草稿</option>
 				<option value="review">审核中</option>
 				<option value="published">已发布</option>
 				<option value="offline">已下线</option>
 			</select>
-			<select bind:value={selectedType}>
+			<select bind:value={selectedType} on:change={onFilterChange}>
 				<option value="">全部类型</option>
 				<option value="article">文章</option>
 				<option value="landing">落地页</option>
@@ -112,7 +121,7 @@
 						<label>
 							<input type="checkbox" checked={selectedIds.has(content.id)} on:change={() => toggleSelect(content.id)} />
 						</label>
-						<span class="status-badge" class:status-{content.status}>{content.status}</span>
+						<span class="status-badge status-{content.status}">{content.status}</span>
 						{#if content.isPinned}
 							<span class="pin-badge">📌 置顶</span>
 						{/if}

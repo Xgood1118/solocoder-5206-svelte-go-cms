@@ -1,4 +1,6 @@
 <script>
+	import { onMount } from 'svelte';
+	import { browser } from '$app/environment';
 	import { contents, categories, upload } from '$lib/api';
 	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
@@ -19,8 +21,10 @@
 	let landingAbTestGroup = '';
 
 	let loading = false;
+	let mounted = false;
 
 	async function loadCategories() {
+		if (!mounted) return;
 		categoryList = await categories.getAll(true);
 	}
 
@@ -88,7 +92,10 @@
 		}
 	}
 
-	loadCategories();
+	onMount(() => {
+		mounted = true;
+		loadCategories();
+	});
 </script>
 
 <div class="create-page" in:fade>
